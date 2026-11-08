@@ -10,8 +10,7 @@ export const uploadFile = async ({
   storageService: ReturnType<typeof storage>;
   binary: File;
 }) => {
-  const uuid = (await import("pure-uuid")).default;
-  const id = `${new uuid(4).format()}-[${binary.name}]`;
+  const id = `${crypto.randomUUID()}-[${binary.name}]`;
   await storageService.upload({
     name: id,
     file: new Blob([await binary.arrayBuffer()], { type: binary.type }),
