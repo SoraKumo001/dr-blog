@@ -21,7 +21,7 @@ scalar DateTime
 """
 The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf).
 """
-scalar Json
+scalar Json @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
 
 enum OrderBy {
   Asc
@@ -87,11 +87,15 @@ input CategoryToPostOrderBy {
 input CategoryToPostCreate {
   postId: String!
   categoryId: String!
+  post: CategoryToPost_post
+  category: CategoryToPost_category
 }
 
 input CategoryToPostUpdate {
   postId: String
   categoryId: String
+  post: CategoryToPost_post
+  category: CategoryToPost_category
 }
 
 input FireStoreWhere {
@@ -123,6 +127,9 @@ input FireStoreCreate {
   mimeType: String!
   createdAt: DateTime
   updatedAt: DateTime
+  systemIcons: FireStore_systemIcons
+  systemCards: FireStore_systemCards
+  postCards: FireStore_postCards
   posts: FireStore_posts
 }
 
@@ -132,6 +139,9 @@ input FireStoreUpdate {
   mimeType: String
   createdAt: DateTime
   updatedAt: DateTime
+  systemIcons: FireStore_systemIcons
+  systemCards: FireStore_systemCards
+  postCards: FireStore_postCards
   posts: FireStore_posts
 }
 
@@ -153,11 +163,15 @@ input FireStoreToPostOrderBy {
 input FireStoreToPostCreate {
   postId: String!
   fireStoreId: String!
+  post: FireStoreToPost_post
+  fireStore: FireStoreToPost_fireStore
 }
 
 input FireStoreToPostUpdate {
   postId: String
   fireStoreId: String
+  post: FireStoreToPost_post
+  fireStore: FireStoreToPost_fireStore
 }
 
 input PostWhere {
@@ -200,6 +214,8 @@ input PostCreate {
   createdAt: DateTime
   updatedAt: DateTime
   publishedAt: DateTime
+  author: Post_author
+  card: Post_card
   categories: Post_categories
   postFiles: Post_postFiles
 }
@@ -213,6 +229,8 @@ input PostUpdate {
   createdAt: DateTime
   updatedAt: DateTime
   publishedAt: DateTime
+  author: Post_author
+  card: Post_card
   categories: Post_categories
   postFiles: Post_postFiles
 }
@@ -250,6 +268,8 @@ input SystemCreate {
   cardId: String
   createdAt: DateTime
   updatedAt: DateTime
+  icon: System_icon
+  card: System_card
 }
 
 input SystemUpdate {
@@ -260,6 +280,8 @@ input SystemUpdate {
   cardId: String
   createdAt: DateTime
   updatedAt: DateTime
+  icon: System_icon
+  card: System_card
 }
 
 input UserWhere {
@@ -288,6 +310,7 @@ input UserCreate {
   name: String
   createdAt: DateTime
   updatedAt: DateTime
+  post: User_post
 }
 
 input UserUpdate {
@@ -296,6 +319,7 @@ input UserUpdate {
   name: String
   createdAt: DateTime
   updatedAt: DateTime
+  post: User_post
 }
 
 input StringInputOperator {
@@ -309,6 +333,14 @@ input StringInputOperator {
   notLike: String
   ilike: String
   notIlike: String
+  contains: String
+  notContains: String
+  startsWith: String
+  endsWith: String
+  icontains: String
+  notIcontains: String
+  istartsWith: String
+  iendsWith: String
   isNull: Boolean
   isNotNull: Boolean
   in: [String!]
@@ -329,6 +361,14 @@ input DateTimeInputOperator {
   notLike: DateTime
   ilike: DateTime
   notIlike: DateTime
+  contains: DateTime
+  notContains: DateTime
+  startsWith: DateTime
+  endsWith: DateTime
+  icontains: DateTime
+  notIcontains: DateTime
+  istartsWith: DateTime
+  iendsWith: DateTime
   isNull: Boolean
   isNotNull: Boolean
   in: [DateTime!]
@@ -339,19 +379,106 @@ input DateTimeInputOperator {
 }
 
 input Category_postsSet {
-  id: String
+  id: String!
 }
 
 input Category_posts {
   set: [Category_postsSet!]
 }
 
-input FireStore_postsSet {
+input CategoryToPost_postSet {
+  id: String!
+}
+
+input CategoryToPost_post {
+  set: CategoryToPost_postSet
+}
+
+input CategoryToPost_categorySet {
+  id: String!
+}
+
+input CategoryToPost_category {
+  set: CategoryToPost_categorySet
+}
+
+input FireStore_systemIconsSet {
+  id: String!
+}
+
+input FireStore_systemIconsCreate {
+  id: String!
+  title: String!
+  description: String!
+  cardId: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input FireStore_systemIcons {
+  set: [FireStore_systemIconsSet!]
+  create: [FireStore_systemIconsCreate!]
+}
+
+input FireStore_systemCardsSet {
+  id: String!
+}
+
+input FireStore_systemCardsCreate {
+  id: String!
+  title: String!
+  description: String!
+  iconId: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input FireStore_systemCards {
+  set: [FireStore_systemCardsSet!]
+  create: [FireStore_systemCardsCreate!]
+}
+
+input FireStore_postCardsSet {
+  id: String!
+}
+
+input FireStore_postCardsCreate {
   id: String
+  published: Boolean!
+  title: String
+  content: String!
+  createdAt: DateTime
+  updatedAt: DateTime
+  publishedAt: DateTime
+}
+
+input FireStore_postCards {
+  set: [FireStore_postCardsSet!]
+  create: [FireStore_postCardsCreate!]
+}
+
+input FireStore_postsSet {
+  id: String!
 }
 
 input FireStore_posts {
   set: [FireStore_postsSet!]
+}
+
+input FireStoreToPost_postSet {
+  id: String!
+}
+
+input FireStoreToPost_post {
+  set: FireStoreToPost_postSet
+}
+
+input FireStoreToPost_fireStoreSet {
+  id: String!
+}
+
+input FireStoreToPost_fireStore {
+  set: FireStoreToPost_fireStoreSet
 }
 
 input BooleanInputOperator {
@@ -365,6 +492,14 @@ input BooleanInputOperator {
   notLike: Boolean
   ilike: Boolean
   notIlike: Boolean
+  contains: Boolean
+  notContains: Boolean
+  startsWith: Boolean
+  endsWith: Boolean
+  icontains: Boolean
+  notIcontains: Boolean
+  istartsWith: Boolean
+  iendsWith: Boolean
   isNull: Boolean
   isNotNull: Boolean
   in: [Boolean!]
@@ -374,8 +509,24 @@ input BooleanInputOperator {
   arrayContains: [Boolean!]
 }
 
+input Post_authorSet {
+  id: String!
+}
+
+input Post_author {
+  set: Post_authorSet
+}
+
+input Post_cardSet {
+  id: String!
+}
+
+input Post_card {
+  set: Post_cardSet
+}
+
 input Post_categoriesSet {
-  id: String
+  id: String!
 }
 
 input Post_categories {
@@ -388,6 +539,42 @@ input Post_postFilesSet {
 
 input Post_postFiles {
   set: [Post_postFilesSet!]
+}
+
+input System_iconSet {
+  id: String!
+}
+
+input System_icon {
+  set: System_iconSet
+}
+
+input System_cardSet {
+  id: String!
+}
+
+input System_card {
+  set: System_cardSet
+}
+
+input User_postSet {
+  id: String!
+}
+
+input User_postCreate {
+  id: String
+  published: Boolean!
+  title: String
+  content: String!
+  cardId: String
+  createdAt: DateTime
+  updatedAt: DateTime
+  publishedAt: DateTime
+}
+
+input User_post {
+  set: [User_postSet!]
+  create: [User_postCreate!]
 }
 
 type EncryptionObject {
@@ -542,30 +729,37 @@ type Mutation {
   restoreFiles(files: [Upload!]!): [FireStore!]
   createOneCategory(input: CategoryCreate!): Category!
   createManyCategory(input: [CategoryCreate!]!): [Category!]!
+  upsertOneCategory(input: CategoryCreate!): Category!
   updateCategory(input: CategoryUpdate!, where: CategoryWhere): [Category!]!
   deleteCategory(where: CategoryWhere): [Category!]!
   createOneCategoryToPost(input: CategoryToPostCreate!): CategoryToPost!
   createManyCategoryToPost(input: [CategoryToPostCreate!]!): [CategoryToPost!]!
+  upsertOneCategoryToPost(input: CategoryToPostCreate!): CategoryToPost!
   updateCategoryToPost(input: CategoryToPostUpdate!, where: CategoryToPostWhere): [CategoryToPost!]!
   deleteCategoryToPost(where: CategoryToPostWhere): [CategoryToPost!]!
   createOneFireStore(input: FireStoreCreate!): FireStore!
   createManyFireStore(input: [FireStoreCreate!]!): [FireStore!]!
+  upsertOneFireStore(input: FireStoreCreate!): FireStore!
   updateFireStore(input: FireStoreUpdate!, where: FireStoreWhere): [FireStore!]!
   deleteFireStore(where: FireStoreWhere): [FireStore!]!
   createOneFireStoreToPost(input: FireStoreToPostCreate!): FireStoreToPost!
   createManyFireStoreToPost(input: [FireStoreToPostCreate!]!): [FireStoreToPost!]!
+  upsertOneFireStoreToPost(input: FireStoreToPostCreate!): FireStoreToPost!
   updateFireStoreToPost(input: FireStoreToPostUpdate!, where: FireStoreToPostWhere): [FireStoreToPost!]!
   deleteFireStoreToPost(where: FireStoreToPostWhere): [FireStoreToPost!]!
   createOnePost(input: PostCreate!): Post!
   createManyPost(input: [PostCreate!]!): [Post!]!
+  upsertOnePost(input: PostCreate!): Post!
   updatePost(input: PostUpdate!, where: PostWhere): [Post!]!
   deletePost(where: PostWhere): [Post!]!
   createOneSystem(input: SystemCreate!): System!
   createManySystem(input: [SystemCreate!]!): [System!]!
+  upsertOneSystem(input: SystemCreate!): System!
   updateSystem(input: SystemUpdate!, where: SystemWhere): [System!]!
   deleteSystem(where: SystemWhere): [System!]!
   createOneUser(input: UserCreate!): User!
   createManyUser(input: [UserCreate!]!): [User!]!
+  upsertOneUser(input: UserCreate!): User!
   updateUser(input: UserUpdate!, where: UserWhere): [User!]!
   deleteUser(where: UserWhere): [User!]!
 }

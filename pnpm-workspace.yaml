@@ -6,7 +6,7 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@cloudflare/vite-plugin@1.62.0'
-  - '@cloudflare/workers-types@5.20260928.1 || 5.20261024.1'
+  - '@cloudflare/workers-types@5.20260928.1 || 5.20261024.1 || 5.20261118.1'
   - '@graphql-codegen/plugin-helpers@7.4.0'
   - '@graphql-codegen/typescript-operations@6.1.8'
   - '@graphql-codegen/visitor-plugin-common@7.2.6'
@@ -22,8 +22,14 @@ minimumReleaseAgeExclude:
   - '@typescript-eslint/visitor-keys@8.71.0'
   - hono@4.13.10
   - typescript-eslint@8.71.0
-  - wrangler@4.143.0
-  - cf@1.0.0-beta.21
+  - wrangler@4.143.0 || 4.164.0
+  - cf@1.0.0-beta.21 || 1.0.0-rc.1
   - graphql-yoga@6.0.1
   - react-hook-form@7.91.0
   - pothos-drizzle-generator@0.2.1
+  - '@cloudflare/build-output-utils@1.0.0-rc.1'
+  - '@cloudflare/config@1.0.0-rc.1'
+  - '@cloudflare/runtime-types@0.1.30'
+  - '@pothos/core@4.18.0'
+  - '@pothos/plugin-drizzle@0.20.5'
+  - miniflare@5.20261117.0-beta

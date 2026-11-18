@@ -16,6 +16,8 @@ export const defineConfig: CodegenConfig = {
     "app/generated/graphql.ts": {
       plugins: ["typescript-operations", "typescript-urql"],
       config: {
+        documentMode: "documentNode",
+        useTypeImports: true,
         scalars: scalars(Object.values(resolvers)),
       },
     },
