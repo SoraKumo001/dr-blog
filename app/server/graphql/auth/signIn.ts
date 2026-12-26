@@ -30,11 +30,12 @@ export const signIn = builder.mutationField("signIn", (t) =>
         if (!secret) throw new Error("SECRET_KEY is not defined");
         const token = await new SignJWT({ payload: { user: user } })
           .setProtectedHeader({ alg: "HS256" })
+          .setExpirationTime("7d")
           .sign(new TextEncoder().encode(secret));
         setCookie("auth-token", token, {
           httpOnly: true,
           secure: env.NODE_ENV !== "development",
-          maxAge: 1000 * 60 * 60 * 24 * 7,
+          maxAge: 60 * 60 * 24 * 7,
           sameSite: "strict",
           path: "/",
           domain: undefined,

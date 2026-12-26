@@ -34,13 +34,13 @@ export const usePostEditor = (id: string) => {
 
   const { control, handleSubmit } = useForm<FormInput>();
 
-  const onSubmit: SubmitHandler<FormInput> = ({
+  const onSubmit: SubmitHandler<FormInput> = async ({
     title,
     categories,
     published,
     publishedAt,
   }) => {
-    updatePost({
+    const updateResult = await updatePost({
       postId: id,
       title,
       content,
@@ -50,14 +50,13 @@ export const usePostEditor = (id: string) => {
         set: categories.map((catId) => ({ id: catId })),
       },
       publishedAt: new Date(publishedAt).toISOString(),
-    })
-      .then((result) => {
-        if (result.error || !card) return result;
-        return uploadPostIcon({ postId: id, file: card });
-      })
-      .then((result) => {
-        sendNotification(result?.error ? "Error" : "Update Post Success");
-      });
+    });
+    if (updateResult.error || !card) {
+      sendNotification(updateResult.error ? "Error" : "Update Post Success");
+      return;
+    }
+    const uploadResult = await uploadPostIcon({ postId: id, file: card });
+    sendNotification(uploadResult.error ? "Error" : "Update Post Success");
   };
 
   const setEditorContent = (newContent: string) => {

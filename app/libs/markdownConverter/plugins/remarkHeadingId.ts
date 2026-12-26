@@ -31,7 +31,7 @@ export const remarkHeadingId: Plugin = () => {
           type: "link",
           children: [{ type: "text", value: "🔗" }],
           url: `#${id}`,
-          data: { hProperties: { className: "inner-link" } },
+          data: { hProperties: { className: ["inner-link"] } },
         },
       ];
     });

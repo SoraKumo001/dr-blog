@@ -1,13 +1,13 @@
 import { type FC, useMemo } from "react";
 import { Link } from "react-router";
-import type { Query } from "~/generated/graphql";
+import type { FindPostsQuery } from "~/generated/graphql";
 import { Image } from "~/components/Commons/Image";
 import { useFirebaseUrl } from "~/hooks/useFirebaseUrl";
 import { classNames } from "~/libs/classNames";
 import { DateString } from "~/libs/dateString";
 
 type PostItem = Pick<
-  NonNullable<Query["findManyPost"]>[0],
+  FindPostsQuery["findManyPost"][0],
   "id" | "title" | "published" | "cardId" | "publishedAt" | "updatedAt"
 >;
 

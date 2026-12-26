@@ -1,8 +1,8 @@
+import { builder } from "../builder";
 import { BucketObjectType } from "./BucketObject";
 import { CorsInput } from "./CorsInput";
-import { builder } from "../builder";
 
-export const bucket = builder.mutationField("bucket", (t) =>
+export const bucketMutation = builder.mutationField("bucket", (t) =>
   t.field({
     type: BucketObjectType,
     args: {
@@ -18,7 +18,7 @@ export const bucket = builder.mutationField("bucket", (t) =>
           maxAgeSeconds: c.maxAgeSeconds ?? undefined,
         };
       });
-      storageService.updateBucket({ body: { cors: cors2 } });
+      await storageService.updateBucket({ body: { cors: cors2 } });
       return storageService.infoBucket({});
     },
   })

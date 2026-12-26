@@ -11,7 +11,7 @@ export const rehypeAddTargetBlank: Plugin = () => {
         node.properties.href[0] !== "#"
       ) {
         node.properties.target = "_blank";
-        node.properties.rel = "noopener noreferrer";
+        node.properties.rel = ["noopener", "noreferrer"];
       }
     });
   };

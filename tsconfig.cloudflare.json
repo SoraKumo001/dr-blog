@@ -9,6 +9,10 @@
     ".cloudflare/types/**/*",
     "tools/**/*"
   ],
+  "exclude": [
+    "app/**/*.stories.tsx",
+    "app/storybook/**/*"
+  ],
   "compilerOptions": {
     "composite": true,
     "strict": true,

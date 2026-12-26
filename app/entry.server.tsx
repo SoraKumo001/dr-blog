@@ -1,3 +1,4 @@
+import { parseCookie } from "cookie";
 import { renderToReadableStream } from "react-dom/server";
 import { isRouteErrorResponse, ServerRouter } from "react-router";
 import { getUserFromToken } from "./libs/getUserFromToken";
@@ -5,9 +6,9 @@ import { getHost } from "./server/libs/getHost";
 import { RootProvider } from "./server/libs/RootContext";
 import type {
   ActionFunctionArgs,
-  AppLoadContext,
   EntryContext,
   LoaderFunctionArgs,
+  RouterContextProvider,
 } from "react-router";
 
 export default async function handleRequest(
@@ -15,7 +16,7 @@ export default async function handleRequest(
   responseStatusCode: number,
   responseHeaders: Headers,
   routerContext: EntryContext,
-  loadContext: AppLoadContext,
+  loadContext: RouterContextProvider,
 ) {
   let status = responseStatusCode;
   const rootValue = await getInitialProps(request, loadContext);
@@ -34,9 +35,19 @@ export default async function handleRequest(
   // await body.allReady;
 
   responseHeaders.set("Content-Type", "text/html");
-  if (!rootValue.session) {
-    responseHeaders.set("Cache-Control", "public, max-age=60, s-maxage=60");
-    responseHeaders.set("CDN-Cache-Control", "public, max-age=60, s-maxage=60");
+  if (rootValue.session) {
+    responseHeaders.set("Cache-Control", "private, no-store");
+  } else if (status === 200) {
+    responseHeaders.set(
+      "Cache-Control",
+      "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+    );
+    responseHeaders.set(
+      "CDN-Cache-Control",
+      "public, max-age=3600, stale-while-revalidate=86400",
+    );
+  } else {
+    responseHeaders.set("Cache-Control", "no-store");
   }
 
   const response = new Response(body, {
@@ -62,10 +73,10 @@ export function handleError(
 
 const getInitialProps = async (
   request: Request,
-  loadContext: AppLoadContext,
+  loadContext: RouterContextProvider,
 ) => {
   const { env, next } = (
-    loadContext as {
+    loadContext as unknown as {
       cloudflare: {
         env: Record<string, string>;
         next: (
@@ -76,9 +87,7 @@ const getInitialProps = async (
     }
   ).cloudflare;
   const cookie = request.headers.get("cookie");
-  const cookies = Object.fromEntries(
-    cookie?.split(";").map((v) => v.trim().split("=")) ?? [],
-  );
+  const cookies = parseCookie(cookie || "");
   const token = cookies["auth-token"];
   const session = await getUserFromToken({ token, secret: env.SECRET_KEY });
   const host = getHost(request);

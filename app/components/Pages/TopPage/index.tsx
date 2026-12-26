@@ -15,13 +15,7 @@ interface Props {}
 export const TopPage: FC<Props> = ({}) => {
   const [{ data: dataSystem }] = useSystem();
   const [{ fetching, data }] = useFindPostsQuery();
-  const posts = useMemo(() => {
-    if (!data?.findManyPost) return undefined;
-    return [...data.findManyPost].sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-    );
-  }, [data]);
+  const posts = data?.findManyPost;
   const categories = useMemo(() => {
     if (!data?.findManyPost) return undefined;
     const categoryPosts: {

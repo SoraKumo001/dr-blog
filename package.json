@@ -15,7 +15,7 @@
     "lint:fix": "eslint --fix app",
     "start": "cf dev",
     "start:remote": "cf dev",
-    "typecheck": "tsc --noEmit --pretty",
+    "typecheck": "tsc -p tsconfig.cloudflare.json --noEmit --pretty && tsc -p tsconfig.node.json --noEmit --pretty",
     "typegen": "cf workers types",
     "build": "react-router build",
     "deploy": "cf deploy",

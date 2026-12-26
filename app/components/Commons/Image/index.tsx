@@ -12,6 +12,21 @@ type Props = {
   isOptimize?: boolean;
 };
 
+const thumbHashCache = new Map<string, string>();
+const MAX_THUMBHASH_CACHE_SIZE = 500;
+
+const getThumbHashDataURL = (hash: string) => {
+  const cached = thumbHashCache.get(hash);
+  if (cached) return cached;
+  const dataUrl = thumbHashToDataURL(fileNameToHash(hash));
+  if (thumbHashCache.size >= MAX_THUMBHASH_CACHE_SIZE) {
+    const firstKey = thumbHashCache.keys().next().value;
+    if (firstKey !== undefined) thumbHashCache.delete(firstKey);
+  }
+  thumbHashCache.set(hash, dataUrl);
+  return dataUrl;
+};
+
 const useBluerHash = ({
   src,
   width,
@@ -25,7 +40,7 @@ const useBluerHash = ({
     const hash = src.match(/-\[(.*?)\]$/)?.[1];
     if (!hash || !width || !height) return;
     try {
-      return thumbHashToDataURL(fileNameToHash(hash));
+      return getThumbHashDataURL(hash);
     } catch {}
   }, [src, width, height]);
 };

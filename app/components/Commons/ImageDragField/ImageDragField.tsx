@@ -11,7 +11,7 @@ interface Props {
   types?: ("png" | "jpeg" | "x-icon" | "webp")[];
   placeholder?: string;
   url?: string | null;
-  onChange?: (value: Blob | null) => Promise<void>;
+  onChange?: (value: Blob | null) => void | Promise<void>;
 }
 
 /**
@@ -57,7 +57,7 @@ export const ImageDragField: FC<Props> = ({
           if (!type || !types.includes(type as (typeof types)[number])) return;
           convertUrl(file, type).then(setImage);
           if (onChange) setChange(true);
-          onChange?.(file).then(() => setChange(false));
+          Promise.resolve(onChange?.(file)).then(() => setChange(false));
         }
       }}
       onClick={(e) => {
@@ -87,7 +87,7 @@ export const ImageDragField: FC<Props> = ({
             e.stopPropagation();
             convertUrl(file, type).then(setImage);
             if (onChange) setChange(true);
-            onChange?.(file).then(() => setChange(false));
+            Promise.resolve(onChange?.(file)).then(() => setChange(false));
           });
         }}
       />

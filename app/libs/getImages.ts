@@ -1,8 +1,9 @@
-import { remark } from "remark";
-import type { Root, Content } from "mdast";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import type { Root } from "mdast";
 
 export const getImages = async (content: string) => {
-  const processor = remark();
+  const processor = unified().use(remarkParse);
   const tree = processor().parse(content);
 
   const grep = /^https?:\/\//i;
@@ -16,5 +17,5 @@ export const getImages = async (content: string) => {
     });
   };
 
-  return Array.from(new Set(getImage(tree.children as Content[])));
+  return Array.from(new Set(getImage(tree.children)));
 };

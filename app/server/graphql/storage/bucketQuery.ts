@@ -1,7 +1,7 @@
-import { BucketObjectType } from "./BucketObject";
 import { builder } from "../builder";
+import { BucketObjectType } from "./BucketObject";
 
-export const bucket = builder.queryField("bucket", (t) =>
+export const bucketQuery = builder.queryField("bucket", (t) =>
   t.field({
     type: BucketObjectType,
     resolve: async (_parent, _input, { user, storageService }) => {

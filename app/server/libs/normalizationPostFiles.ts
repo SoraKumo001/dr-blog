@@ -6,7 +6,7 @@ import type { relations } from "~/db/relations";
 import { fireStoreToPost } from "~/db/schema";
 
 export const normalizationPostFiles = async (
-  db: NodePgDatabase<typeof relations, typeof relations>,
+  db: NodePgDatabase<typeof relations>,
   postId: string,
   allRemove: boolean,
   {
@@ -17,8 +17,8 @@ export const normalizationPostFiles = async (
     projectId: string;
     clientEmail: string;
     privateKey: string;
-  }
-) => {
+  },
+): Promise<void> => {
   const { content } = await db.query.post
     .findFirst({
       columns: { content: true },
@@ -41,7 +41,7 @@ export const normalizationPostFiles = async (
     clientEmail,
     privateKey,
   });
-  return Promise.all([
+  await Promise.all([
     ...deletes.map(({ id }) =>
       db
         .delete(fireStoreToPost)

@@ -4,11 +4,12 @@ import { db } from "~/server/db";
 export const action = () => null;
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const host = request.headers.get("host") ?? "";
+  const host = new URL(request.url).host;
   let xml = `<?xml version="1.0" encoding="UTF-8"?>`;
   xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`;
   const posts = await db.query.post.findMany({
     where: { published: true },
+    columns: { id: true, updatedAt: true },
   });
   posts?.forEach((v) => {
     xml += `
@@ -31,5 +32,13 @@ export async function loader({ request }: LoaderFunctionArgs) {
     `;
   }
   xml += `</urlset>`;
-  return new Response(xml, { headers: { "Content-Type": "application/xml" } });
+  return new Response(xml, {
+    headers: {
+      "Content-Type": "application/xml",
+      "Cache-Control":
+        "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
+      "CDN-Cache-Control":
+        "public, max-age=3600, stale-while-revalidate=86400",
+    },
+  });
 }

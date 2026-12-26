@@ -3,7 +3,7 @@ import type { relations } from "~/db/relations";
 import { user } from "~/db/schema";
 
 export const getUser = async (
-  db: NodePgDatabase<typeof relations, typeof relations>,
+  db: NodePgDatabase<typeof relations>,
   name: string,
   email: string
 ) => {

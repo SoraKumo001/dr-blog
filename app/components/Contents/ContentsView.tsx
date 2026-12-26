@@ -5,19 +5,20 @@ import { Head } from "../Commons/Head";
 import { ContentTable } from "../ContentTable";
 import { MarkdownContent } from "../MarkdownContent";
 import { Title } from "../System/Title";
+import type { Root } from "mdast";
 import type { FC, ReactNode } from "react";
 import { Image } from "~/components/Commons/Image";
 import { DateString } from "~/libs/dateString";
 
 interface ContentsViewProps {
   title: string;
-  updatedAt: string;
-  publishedAt: string;
+  updatedAt: string | Date;
+  publishedAt: string | Date;
   image?: string;
   canEdit: boolean;
   categories: { id: string; name: string }[];
   markdownChildren: ReactNode;
-  contentTree: unknown;
+  contentTree: Root;
   onEditClick: () => void;
 }
 

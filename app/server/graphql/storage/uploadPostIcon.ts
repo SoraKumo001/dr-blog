@@ -20,7 +20,7 @@ export const uploadPostIcon = builder.mutationField("uploadPostIcon", (t) =>
           })
           .then((v) => v?.card);
         if (!firestore) throw new Error("firestore is not found");
-        await db.delete(fireStore).where(eq(fireStore.id, fireStore.id));
+        await db.delete(fireStore).where(eq(fireStore.id, firestore.id));
         return firestore;
       }
       const firestore = await uploadFile({

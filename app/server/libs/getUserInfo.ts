@@ -1,4 +1,4 @@
-import { jwtVerify, importX509 } from "jose";
+import { decodeProtectedHeader, importX509, jwtVerify } from "jose";
 
 const fetchPublicKeys = async () => {
   const response = await fetch(
@@ -30,18 +30,25 @@ const getPublicKey = async (kid: string) => {
 
 export const getUserInfo = async (
   projectId?: string,
-  token?: string
+  token?: string,
 ): Promise<{ name: string; email: string; exp: number } | undefined> => {
   if (!projectId || !token) return undefined;
-  const [headerBase64] = token.split(".");
-  const text = atob(headerBase64);
-  const header = JSON.parse(text) as {
-    kid: string;
-  };
-  const publicKey = await getPublicKey(header.kid);
+  let kid: string | undefined;
+  try {
+    kid = decodeProtectedHeader(token).kid;
+  } catch {
+    return undefined;
+  }
+  if (!kid) return undefined;
+  const publicKey = await getPublicKey(kid);
+  if (!publicKey) return undefined;
   const result = await jwtVerify<{ name: string; email: string; exp: number }>(
     token,
-    await importX509(publicKey, "RS256")
+    await importX509(publicKey, "RS256"),
+    {
+      issuer: `https://securetoken.google.com/${projectId}`,
+      audience: projectId,
+    },
   ).catch((e) => console.error(e));
   if (result) {
     const { name, email, exp } = result.payload;
