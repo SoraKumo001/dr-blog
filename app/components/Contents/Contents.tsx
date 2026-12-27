@@ -6,6 +6,7 @@ import { useUser } from "~/hooks/useAuth";
 import { useFirebaseUrl } from "~/hooks/useFirebaseUrl";
 import { useLoading } from "~/hooks/useLoading";
 import { useMarkdown } from "~/libs/markdownConverter";
+import { extractDescription } from "~/libs/seo";
 
 const context = { additionalTypenames: ["Category"] };
 
@@ -48,10 +49,12 @@ export const Contents: FC<Props> = ({ id }) => {
   
   const post = data.findFirstPost;
   const image = post.cardId ? getFirebaseUrl(post.cardId) || undefined : undefined;
+  const description = extractDescription(post.content);
 
   return (
     <ContentsView
       title={post.title}
+      description={description}
       updatedAt={post.updatedAt}
       publishedAt={post.publishedAt}
       image={image}

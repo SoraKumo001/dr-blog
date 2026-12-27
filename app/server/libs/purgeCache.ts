@@ -44,8 +44,12 @@ export const purgeCacheForMutations = ({
 
   const paths = new Set<string>(["/"]);
 
-  if (hasPostMutation || hasSystemMutation) {
+  if (hasPostMutation || hasCategoryMutation || hasSystemMutation) {
     paths.add("/sitemap.xml");
+  }
+
+  if (hasPostMutation || hasSystemMutation) {
+    paths.add("/rss.xml");
   }
 
   const postId =

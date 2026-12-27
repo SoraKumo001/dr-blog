@@ -5,6 +5,7 @@ import { Image } from "~/components/Commons/Image";
 import { useFirebaseUrl } from "~/hooks/useFirebaseUrl";
 import { classNames } from "~/libs/classNames";
 import { DateString } from "~/libs/dateString";
+import { toIsoString } from "~/libs/seo";
 
 type PostItem = Pick<
   FindPostsQuery["findManyPost"][0],
@@ -16,6 +17,7 @@ interface Props {
   title: string;
   posts: PostItem[];
   limit?: number;
+  headingLevel?: "h1" | "h2";
 }
 
 /**
@@ -23,20 +25,32 @@ interface Props {
  *
  * @param {Props} { }
  */
-export const PostList: FC<Props> = ({ id, title, posts, limit }) => {
+export const PostList: FC<Props> = ({
+  id,
+  title,
+  posts,
+  limit,
+  headingLevel = "h2",
+}) => {
   const list = useMemo(
     () => posts.slice(0, limit ?? Number.MAX_VALUE),
     [limit, posts],
   );
   const getFirebaseUrl = useFirebaseUrl();
+  const SectionHeading = headingLevel;
+  const ItemHeading = headingLevel === "h1" ? "h2" : "h3";
 
   return (
-    <>
-      <div className="m-auto mb-4 border-b text-center text-3xl text-blue-900">
-        <Link to={`/category/${id ?? ""}`} viewTransition>
-          📚 {title}
-        </Link>
-      </div>
+    <section>
+      <SectionHeading className="m-auto mb-4 border-b text-center text-3xl text-blue-900">
+        {id ? (
+          <Link to={`/category/${id}`} viewTransition>
+            📚 {title}
+          </Link>
+        ) : (
+          <span>📚 {title}</span>
+        )}
+      </SectionHeading>
       <div className="mx-auto grid w-[90%] max-w-[1216px] grid-cols-1 place-items-center gap-4 xl:grid-cols-2">
         {list.map((post) => (
           <Link
@@ -53,22 +67,34 @@ export const PostList: FC<Props> = ({ id, title, posts, limit }) => {
                 <Image
                   className="w-20 rounded-full"
                   src={getFirebaseUrl(post.cardId)}
-                  alt="Eye catch"
+                  alt={post.title}
                   width={80}
                   height={80}
                   isOptimize
                 />
               ) : (
-                <span className="text-6xl">📖</span>
+                <span className="text-6xl" aria-hidden="true">
+                  📖
+                </span>
               )}
             </div>
             <div className="flex flex-1 flex-col gap-2 overflow-hidden">
-              <div className="line-clamp-2 flex-1 border-b text-[22px]">
+              <ItemHeading className="line-clamp-2 flex-1 border-b text-[22px]">
                 {post.title}
-              </div>
+              </ItemHeading>
               <div className="flex gap-2 text-sm whitespace-nowrap">
-                <div>公開: {DateString(post.publishedAt)}</div>
-                <div>更新: {DateString(post.updatedAt)}</div>
+                <div>
+                  公開:{" "}
+                  <time dateTime={toIsoString(post.publishedAt)}>
+                    {DateString(post.publishedAt)}
+                  </time>
+                </div>
+                <div>
+                  更新:{" "}
+                  <time dateTime={toIsoString(post.updatedAt)}>
+                    {DateString(post.updatedAt)}
+                  </time>
+                </div>
               </div>
             </div>
           </Link>
@@ -88,6 +114,6 @@ export const PostList: FC<Props> = ({ id, title, posts, limit }) => {
           </Link>
         </div>
       )}
-    </>
+    </section>
   );
 };

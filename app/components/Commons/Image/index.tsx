@@ -10,6 +10,7 @@ type Props = {
   alt?: string;
   className?: string;
   isOptimize?: boolean;
+  priority?: boolean;
 };
 
 const thumbHashCache = new Map<string, string>();
@@ -52,6 +53,7 @@ export const Image = ({
   alt,
   className,
   isOptimize,
+  priority = false,
   ...props
 }: Props) => {
   const env = useEnv();
@@ -84,7 +86,8 @@ export const Image = ({
       width={width}
       height={height}
       alt={alt}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
     />
   );

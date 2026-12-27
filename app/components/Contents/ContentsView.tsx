@@ -1,17 +1,22 @@
 import { Button } from "react-daisyui";
 import { MdEditNote as EditIcon } from "react-icons/md";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Head } from "../Commons/Head";
+import { JsonLd } from "../Commons/JsonLd";
 import { ContentTable } from "../ContentTable";
 import { MarkdownContent } from "../MarkdownContent";
 import { Title } from "../System/Title";
 import type { Root } from "mdast";
 import type { FC, ReactNode } from "react";
 import { Image } from "~/components/Commons/Image";
+import { useSystem } from "~/hooks/useSystem";
+import { useSelector } from "~/libs/context";
 import { DateString } from "~/libs/dateString";
+import { toIsoString } from "~/libs/seo";
 
 interface ContentsViewProps {
   title: string;
+  description?: string;
   updatedAt: string | Date;
   publishedAt: string | Date;
   image?: string;
@@ -27,6 +32,7 @@ interface ContentsViewProps {
  */
 export const ContentsView: FC<ContentsViewProps> = ({
   title,
+  description,
   updatedAt,
   publishedAt,
   image,
@@ -36,23 +42,149 @@ export const ContentsView: FC<ContentsViewProps> = ({
   contentTree,
   onEditClick,
 }) => {
+  const [{ data: systemData }] = useSystem();
+  const host = useSelector((state: { host?: string }) => state.host);
+  const location = useLocation();
+
+  const publishedIso = toIsoString(publishedAt);
+  const updatedIso = toIsoString(updatedAt);
+  const systemTitle = systemData?.findFirstSystem?.title;
+  const pageUrl = host
+    ? new URL(location.pathname, host).toString()
+    : undefined;
+  const homeUrl = host ? new URL("/", host).toString() : undefined;
+  const primaryCategory = categories[0];
+
+  const breadcrumbItems =
+    homeUrl && pageUrl
+      ? [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "ホーム",
+            item: homeUrl,
+          },
+          ...(primaryCategory
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: primaryCategory.name,
+                  item: new URL(`/category/${primaryCategory.id}`, host).toString(),
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: title,
+                  item: pageUrl,
+                },
+              ]
+            : [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: title,
+                  item: pageUrl,
+                },
+              ]),
+        ]
+      : undefined;
+
   return (
     <>
       <Head>
-        <meta name="date" content={new Date(updatedAt).toISOString()} />
+        <meta name="date" content={updatedIso} />
       </Head>
-      <Title image={image}>{title}</Title>
-      <div className="relative w-full">
+      <Title
+        image={image}
+        description={description}
+        type="article"
+        publishedAt={publishedAt}
+        updatedAt={updatedAt}
+        tags={categories.map((c) => c.name)}
+      >
+        {title}
+      </Title>
+      {pageUrl && breadcrumbItems && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "BlogPosting",
+                headline: title,
+                description:
+                  description || systemData?.findFirstSystem?.description,
+                ...(image ? { image: [image] } : {}),
+                datePublished: publishedIso,
+                dateModified: updatedIso,
+                mainEntityOfPage: {
+                  "@type": "WebPage",
+                  "@id": pageUrl,
+                },
+                ...(systemTitle
+                  ? {
+                      publisher: {
+                        "@type": "Organization",
+                        name: systemTitle,
+                      },
+                    }
+                  : {}),
+                ...(categories.length > 0
+                  ? { keywords: categories.map((c) => c.name).join(", ") }
+                  : {}),
+                inLanguage: "ja",
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: breadcrumbItems,
+              },
+            ],
+          }}
+        />
+      )}
+      <article className="relative w-full">
         {canEdit && (
           <Button
             variant="outline"
             size="sm"
             className="fixed top-24 right-8 z-10"
             onClick={onEditClick}
+            aria-label="edit post"
           >
             <EditIcon size={24} />
           </Button>
         )}
+        <nav
+          aria-label="Breadcrumb"
+          className="mx-4 mt-4 text-sm text-gray-600"
+        >
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link to="/" className="hover:underline" viewTransition>
+                ホーム
+              </Link>
+            </li>
+            {primaryCategory && (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <Link
+                    to={`/category/${primaryCategory.id}`}
+                    className="hover:underline"
+                    viewTransition
+                  >
+                    {primaryCategory.name}
+                  </Link>
+                </li>
+              </>
+            )}
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="font-medium text-gray-900">
+              {title}
+            </li>
+          </ol>
+        </nav>
         <h1
           className="m-4 inline-flex flex-nowrap items-center justify-center gap-4 border-b-2 border-gray-300 p-2 px-8 text-center text-3xl/10"
           id="header-top"
@@ -61,13 +193,17 @@ export const ContentsView: FC<ContentsViewProps> = ({
             <Image
               className="flex size-20 items-center justify-center overflow-hidden rounded-full text-base"
               src={image}
-              alt="Eye catch"
+              alt={title}
               width={80}
               height={80}
               isOptimize
+              priority
             />
           ) : (
-            <div className="flex size-20 items-center justify-center overflow-hidden rounded-full text-6xl">
+            <div
+              className="flex size-20 items-center justify-center overflow-hidden rounded-full text-6xl"
+              aria-hidden="true"
+            >
               📖
             </div>
           )}
@@ -82,15 +218,21 @@ export const ContentsView: FC<ContentsViewProps> = ({
           <div className="w-full max-w-5xl overflow-hidden">
             <div className="px-8 text-end font-mono text-gray-500">
               <span className="inline-block w-32">publication: </span>
-              <span className="inline-block w-24">
+              <time
+                dateTime={publishedIso}
+                className="inline-block w-24"
+              >
                 {DateString(publishedAt)}
-              </span>
+              </time>
             </div>
             <div className="px-8 text-end font-mono text-gray-500">
               <span className="inline-block w-32">update:</span>
-              <span className="inline-block w-24">
+              <time
+                dateTime={updatedIso}
+                className="inline-block w-24"
+              >
                 {DateString(updatedAt)}
-              </span>
+              </time>
             </div>
             {categories.length > 0 && (
               <div className="m-4 flex flex-wrap gap-2">
@@ -110,7 +252,7 @@ export const ContentsView: FC<ContentsViewProps> = ({
             </MarkdownContent>
           </div>
         </div>
-      </div>
+      </article>
     </>
   );
 };

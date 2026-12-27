@@ -1,5 +1,6 @@
 import { Button } from "react-daisyui";
 import { useNavigate } from "react-router";
+import { Head } from "~/components/Commons/Head";
 import { useEnv } from "~/components/Provider/EnvProvider";
 import { useSignIn } from "~/hooks/useAuth";
 import { firebaseApp } from "~/libs/getFirebaseApp";
@@ -34,9 +35,14 @@ const Page = () => {
   const handleSignIn = useSignInGoogle();
 
   return (
-    <div className="fixed flex size-full items-center justify-center">
-      <Button onClick={handleSignIn}>SignIn</Button>
-    </div>
+    <>
+      <Head>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <div className="fixed flex size-full items-center justify-center">
+        <Button onClick={handleSignIn}>SignIn</Button>
+      </div>
+    </>
   );
 };
 export default Page;

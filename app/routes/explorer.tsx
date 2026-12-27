@@ -10,6 +10,11 @@ export const loader = async () => {
       endpointUrl: "/api/graphql",
       introspectionInterval: 10000,
     }),
-    { headers: { "Content-Type": "text/html" } }
+    {
+      headers: {
+        "Content-Type": "text/html",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    }
   );
 };

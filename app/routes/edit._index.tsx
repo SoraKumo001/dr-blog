@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
+import { Head } from "~/components/Commons/Head";
 import { useCreateOnePostMutation } from "~/generated/graphql";
 
 const Page = () => {
@@ -17,5 +18,10 @@ const Page = () => {
       });
     }
   }, [createPost, navigate, property]);
+  return (
+    <Head>
+      <meta name="robots" content="noindex, nofollow" />
+    </Head>
+  );
 };
 export default Page;

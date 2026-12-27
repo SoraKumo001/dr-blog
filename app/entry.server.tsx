@@ -11,6 +11,14 @@ import type {
   RouterContextProvider,
 } from "react-router";
 
+const BOT_USER_AGENT_PATTERN =
+  /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|facebot|twitterbot|discordbot|slackbot|line-poker|hatena|embedly|quora link preview|pinterest|linkedinbot|whatsapp|telegrambot|applebot|google-inspectiontool|googleother|duckduckbot|yandex|baiduspider|oai-searchbot|gptbot|claudebot|perplexitybot/i;
+
+const isBotRequest = (request: Request): boolean => {
+  const userAgent = request.headers.get("user-agent") ?? "";
+  return BOT_USER_AGENT_PATTERN.test(userAgent);
+};
+
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
@@ -32,7 +40,9 @@ export default async function handleRequest(
       },
     },
   );
-  // await body.allReady;
+  if (isBotRequest(request)) {
+    await body.allReady;
+  }
 
   responseHeaders.set("Content-Type", "text/html");
   if (rootValue.session) {
