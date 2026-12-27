@@ -6,6 +6,8 @@ import { JsonLd } from "../Commons/JsonLd";
 import { ContentTable } from "../ContentTable";
 import { MarkdownContent } from "../MarkdownContent";
 import { Title } from "../System/Title";
+import { PostNavigation, type PostSummaryItem } from "./PostNavigation";
+import { ShareButtons } from "./ShareButtons";
 import type { Root } from "mdast";
 import type { FC, ReactNode } from "react";
 import { Image } from "~/components/Commons/Image";
@@ -25,6 +27,9 @@ interface ContentsViewProps {
   categories: { id: string; name: string }[];
   markdownChildren: ReactNode;
   contentTree: Root;
+  prevPost?: PostSummaryItem;
+  nextPost?: PostSummaryItem;
+  relatedPosts?: PostSummaryItem[];
   onEditClick: () => void;
 }
 
@@ -42,6 +47,9 @@ export const ContentsView: FC<ContentsViewProps> = ({
   categories,
   markdownChildren,
   contentTree,
+  prevPost,
+  nextPost,
+  relatedPosts = [],
   onEditClick,
 }) => {
   const [{ data: systemData }] = useSystem();
@@ -260,6 +268,12 @@ export const ContentsView: FC<ContentsViewProps> = ({
             <MarkdownContent className="relative z-10 flex-1 overflow-x-hidden rounded-sm border bg-slate-100 p-4 shadow-sm">
               {markdownChildren}
             </MarkdownContent>
+            <ShareButtons title={title} url={pageUrl} />
+            <PostNavigation
+              prevPost={prevPost}
+              nextPost={nextPost}
+              relatedPosts={relatedPosts}
+            />
           </div>
         </div>
       </article>

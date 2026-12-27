@@ -15,6 +15,7 @@ import { Head, HeadProvider, HeadRoot } from "./components/Commons/Head";
 import { AppProvider } from "./components/Provider/AppProvider";
 import { EnvProvider } from "./components/Provider/EnvProvider";
 import { UrqlProvider } from "./components/Provider/UrqlProvider";
+import { Footer } from "./components/System/Footer";
 import { Header } from "./components/System/Header";
 import { LoadingContainer } from "./components/System/LoadingContainer";
 import { NotificationContainer } from "./components/System/Notification/NotificationContainer";
@@ -61,7 +62,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   />
                 </head>
                 <body>
-                  <div className={"flex flex-col"}>
+                  <div className={"flex min-h-screen flex-col"}>
                     <Header />
                     <main
                       className={"relative flex-1"}
@@ -71,6 +72,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     >
                       {children}
                     </main>
+                    <Footer />
                     <LoadingContainer />
                     <NotificationContainer />
                   </div>
