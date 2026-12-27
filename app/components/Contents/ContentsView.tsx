@@ -17,6 +17,7 @@ import { toIsoString } from "~/libs/seo";
 interface ContentsViewProps {
   title: string;
   description?: string;
+  authorName?: string;
   updatedAt: string | Date;
   publishedAt: string | Date;
   image?: string;
@@ -33,6 +34,7 @@ interface ContentsViewProps {
 export const ContentsView: FC<ContentsViewProps> = ({
   title,
   description,
+  authorName,
   updatedAt,
   publishedAt,
   image,
@@ -122,6 +124,14 @@ export const ContentsView: FC<ContentsViewProps> = ({
                   "@type": "WebPage",
                   "@id": pageUrl,
                 },
+                ...(authorName
+                  ? {
+                      author: {
+                        "@type": "Person",
+                        name: authorName,
+                      },
+                    }
+                  : {}),
                 ...(systemTitle
                   ? {
                       publisher: {

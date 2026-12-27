@@ -3,6 +3,7 @@ import { CloudflareFonts } from "cloudflare-fonts";
 import { useState } from "react";
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -10,7 +11,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 import { GoogleAnalytics } from "./components/Commons/GoogleAnalytics";
-import { HeadProvider, HeadRoot } from "./components/Commons/Head";
+import { Head, HeadProvider, HeadRoot } from "./components/Commons/Head";
 import { AppProvider } from "./components/Provider/AppProvider";
 import { EnvProvider } from "./components/Provider/EnvProvider";
 import { UrqlProvider } from "./components/Provider/UrqlProvider";
@@ -44,6 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     name="viewport"
                     content="width=device-width,initial-scale=1"
                   />
+                  <meta name="theme-color" content="#dbeafe" />
                   <style type="text/css">{css}</style>
                   <Meta />
                   <Links />
@@ -55,7 +57,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <CloudflareFonts
                     href={[
                       "https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700&display=swap",
-                      "https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap",
                     ]}
                   />
                 </head>
@@ -105,14 +106,27 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="container mx-auto p-4 pt-16">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full overflow-x-auto p-4">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <>
+      <Head>
+        <title>{message}</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <main className="container mx-auto p-4 pt-16">
+        <h1 className="mb-4 text-3xl font-bold">{message}</h1>
+        <p className="mb-6 text-gray-600">{details}</p>
+        <Link
+          to="/"
+          className="text-blue-600 underline hover:text-blue-800"
+          viewTransition
+        >
+          トップページへ戻る
+        </Link>
+        {stack && (
+          <pre className="mt-6 w-full overflow-x-auto p-4">
+            <code>{stack}</code>
+          </pre>
+        )}
+      </main>
+    </>
   );
 }

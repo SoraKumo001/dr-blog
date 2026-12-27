@@ -33,6 +33,17 @@ const app = new Hono();
 app.use(contextStorage());
 
 app.use(async (c) => {
+  const reqUrl = new URL(c.req.url);
+  if (
+    c.req.method === "GET" &&
+    reqUrl.pathname.length > 1 &&
+    reqUrl.pathname.endsWith("/") &&
+    !reqUrl.pathname.startsWith("/api/")
+  ) {
+    reqUrl.pathname = reqUrl.pathname.replace(/\/+$/, "");
+    return c.redirect(reqUrl.toString(), 301);
+  }
+
   const isUser = c.req.header("cookie")?.includes("auth-token");
   const isCacheable =
     !isUser && c.req.method === "GET" && !c.req.path.startsWith("/api/");

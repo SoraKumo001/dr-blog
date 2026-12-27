@@ -8,7 +8,7 @@ export const rehypeAddTargetBlank: Plugin = () => {
       if (
         node.tagName === "a" &&
         typeof node.properties?.href === "string" &&
-        node.properties.href[0] !== "#"
+        /^https?:\/\//i.test(node.properties.href)
       ) {
         node.properties.target = "_blank";
         node.properties.rel = ["noopener", "noreferrer"];

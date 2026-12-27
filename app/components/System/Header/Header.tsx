@@ -45,7 +45,12 @@ export const Header: FC<Props> = () => {
               : "RSS2.0"
           }
         />
-        {favicon && <link rel="icon" href={favicon} />}
+        {favicon && (
+          <>
+            <link rel="icon" href={favicon} />
+            <link rel="apple-touch-icon" href={favicon} />
+          </>
+        )}
       </Head>
       <header className="sticky top-0 z-10 flex items-center bg-blue-100 p-2">
         <Link

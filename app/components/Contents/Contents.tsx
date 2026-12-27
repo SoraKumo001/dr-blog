@@ -55,6 +55,7 @@ export const Contents: FC<Props> = ({ id }) => {
     <ContentsView
       title={post.title}
       description={description}
+      authorName={post.author?.name}
       updatedAt={post.updatedAt}
       publishedAt={post.publishedAt}
       image={image}

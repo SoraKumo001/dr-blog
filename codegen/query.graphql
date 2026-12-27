@@ -15,6 +15,9 @@ query FindPost($postId: String!) {
     title
     content
     authorId
+    author {
+      name
+    }
     cardId
     createdAt
     updatedAt

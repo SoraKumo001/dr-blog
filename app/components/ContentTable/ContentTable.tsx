@@ -21,10 +21,10 @@ interface Props {
 export const ContentTable: FC<Props> = ({ className, tree, title }) => {
   const headers = useMemo(() => {
     const titles: { id: number; text?: string; depth: number }[] = [];
-    const property = { count: 0 };
+    let count = 0;
     visit(tree, "heading", (node) => {
       titles.push({
-        id: property.count,
+        id: count++,
         text: node.data?.hProperties?.id as string | undefined,
         depth: node.depth,
       });
@@ -33,6 +33,7 @@ export const ContentTable: FC<Props> = ({ className, tree, title }) => {
   }, [tree]);
   return (
     <nav
+      aria-label="目次"
       className={classNames(
         " max-h-[calc(100vh-64px)] min-w-75 overflow-y-auto border bg-white",
         className,

@@ -77,6 +77,8 @@ export const Title: FC<Props> = ({
       <meta property="og:type" content={type} />
       {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
       <meta property="og:image" content={imageUrl} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       {type === "article" && publishedAt && (
         <meta
           property="article:published_time"
